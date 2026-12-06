@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nivida · Government tender alerts</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root { color-scheme: dark; --bg: #06070b; --panel: #0c0f16; --raised: #131722; --edge: rgb(255 255 255 / .07); --edge-strong: rgb(255 255 255 / .15); --ink: #eef0f6; --quiet: #969db1;
+  --gold: #f5b544; --coral: #ff8a5c; --sky: #7cc8ff; --peach: #ffb08a; --mint: #7ff0c0; --lilac: #d3b5ff; --glass: var(--raised); --solid: #10131b; }
+* { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto auto 1fr; gap: 16px; padding: 16px 28px 18px; overflow: hidden; color: var(--ink); font: 14.5px/1.45 "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(900px 420px at -5% -15%, rgb(245 181 68 / .09), transparent 70%), radial-gradient(900px 480px at 105% -15%, rgb(124 200 255 / .06), transparent 70%), var(--bg); background-attachment: fixed; }
+h1, h2, p { margin: 0; } h2 { font-size: 15px; font-weight: 700; letter-spacing: .005em; }
+button, input, select { font: inherit; color: inherit; background: var(--raised); border: 1px solid var(--edge); border-radius: 12px; padding: 6px 14px; min-height: 42px; transition: border-color .15s, background .15s; }
+button:hover, select:hover { border-color: var(--edge-strong); } input:focus, select:focus { border-color: rgb(245 181 68 / .6); outline: none; }
+option { background: var(--solid); color: var(--ink); } button { cursor: pointer; } ::placeholder { color: var(--quiet); opacity: 1; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; } .quiet { color: var(--quiet); font-size: 14px; } svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; flex: none; }
+* { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .18) transparent; }
+
+header { position: relative; z-index: 6; display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--edge); }
+header h1 { display: flex; align-items: center; gap: 12px; } header h1 img { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 6px 24px -6px rgb(245 181 68 / .55); }
+.brand b { display: block; font-size: 21px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; } .brand small { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--quiet); }
+#live { display: flex; align-items: center; gap: 8px; color: var(--quiet); font-size: 13.5px; margin-right: auto; margin-left: 10px; padding: 5px 12px; border: 1px solid var(--edge); border-radius: 99px; background: var(--panel); }
+#live i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); animation: pulse 2s ease-in-out infinite; } #live.off i { background: var(--coral); box-shadow: none; animation: none; }
+@keyframes pulse { 50% { opacity: .35; } }
+#find { display: grid; grid-template-columns: 300px 170px; gap: 10px; } #find > * { width: 100%; }
+#bell { background: linear-gradient(135deg, #ffd27a, var(--gold)); border: 0; color: #1a1204; font-weight: 700; display: flex; align-items: center; gap: 8px; } #bell:hover { filter: brightness(1.07); }
+#unread { background: #d6336c; color: #fff; border-radius: 99px; padding: 0 8px; font-size: 13px; }
+
+#views { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+#views button { display: flex; align-items: center; gap: 15px; text-align: left; border-radius: 16px; padding: 14px 18px; color: var(--quiet); background: var(--panel); transition: transform .18s, border-color .18s, background .18s; }
+#views button:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--tone) 45%, transparent); }
+#views b { display: block; font-size: 30px; line-height: 1.08; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+.chip { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); flex: none; }
+#views [aria-pressed=true] { background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 13%, var(--panel)), var(--panel)); border-color: color-mix(in srgb, var(--tone) 70%, transparent); color: var(--ink); }
+#views [aria-pressed=true] .chip { background: var(--tone); color: #0b0d14; box-shadow: 0 0 22px -6px var(--tone); }
+
+main { display: grid; grid-template-columns: 1fr 1.28fr; gap: 14px; min-height: 0; } .glass { background: var(--panel); border: 1px solid var(--edge); border-radius: 18px; padding: 16px 18px; } .side { display: grid; grid-template-rows: 1.12fr 1fr; gap: 14px; min-height: 0; } .chart { display: flex; flex-direction: column; min-height: 0; }
+#days { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; min-height: 0; margin-top: 8px; } #days button { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border: 0; background: none; border-radius: 8px; padding: 0; min-height: 0; font-size: 12.5px; color: var(--quiet); } #days div { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 0; }
+#days i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(rgb(245 181 68 / .85), rgb(245 181 68 / .25)); height: 0; transition: height .6s cubic-bezier(.2, .8, .2, 1); } #days em { font-style: normal; font-weight: 700; color: var(--ink); font-size: 12.5px; }
+#days button:hover:not(:disabled) i { background: linear-gradient(#ffd27a, rgb(245 181 68 / .45)); } #days [aria-pressed=true] i { background: linear-gradient(#fff1cf, var(--gold)); box-shadow: 0 0 20px rgb(245 181 68 / .55); } #days [aria-pressed=true] { color: #fff; font-weight: 700; } #days button:disabled { opacity: .45; cursor: default; }
+.work { display: flex; flex-direction: column; min-height: 0; } #categories { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin: 8px -8px 0; overflow: auto; } #categories button { display: flex; align-items: center; gap: 9px; text-align: left; border: 0; background: none; min-height: 34px; padding: 3px 8px; border-radius: 9px; } #categories svg { width: 18px; height: 18px; color: var(--tone); } #categories b { margin-left: auto; color: var(--quiet); font-weight: 600; } #categories button:hover { background: var(--raised); } #categories [aria-pressed=true] { background: var(--gold); color: #1a1204; } #categories [aria-pressed=true] :is(b, svg) { color: inherit; }
+
+.list { display: flex; flex-direction: column; min-height: 0; padding-right: 6px; } .bar { display: flex; align-items: center; gap: 14px; padding: 0 12px 10px 0; border-bottom: 1px solid var(--edge); } .bar h2 { margin-right: auto; } .bar button, .bar select { border: 0; background: none; padding: 0; min-height: 28px; color: var(--quiet); } .bar button { text-decoration: underline; text-underline-offset: 3px; } .bar button:hover { color: var(--ink); } .bar [aria-pressed=true] { color: #fff; }
+#scroll { overflow: auto; margin-top: 4px; padding-right: 12px; } #list > p { padding: 24px 0; color: var(--quiet); }
+.item { display: grid; grid-template-columns: 44px 1fr auto; gap: 0 14px; align-items: center; padding: 10px; margin: 2px 0; border-radius: 12px; border: 1px solid transparent; transition: background .15s; } .item:hover { background: var(--raised); } .item.on { background: var(--raised); border-color: var(--edge); } .item .chip { align-self: start; }
+.name { display: block; width: 100%; border: 0; background: none; padding: 0; min-height: 0; text-align: left; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; } .name:hover { color: var(--gold); } .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .meta { color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; }
+.when { text-align: right; font-weight: 700; white-space: nowrap; } .when a { display: block; color: var(--gold); font-weight: 600; text-decoration: none; font-size: 13.5px; } .when a:hover { text-decoration: underline; } .urgent { color: var(--coral); }
+.extra { grid-column: 2 / -1; padding: 12px 0 4px; } dl { display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; margin: 0; } dt { color: var(--quiet); } dd { margin: 0; overflow-wrap: anywhere; } .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .actions > * { border: 1px solid var(--edge-strong); border-radius: 10px; padding: 7px 14px; min-height: 38px; color: var(--ink); text-decoration: none; font-weight: 600; background: var(--panel); } .actions > *:hover { border-color: var(--gold); }
+#more { width: 100%; margin-top: 12px; } details { margin: 18px 0 8px; } summary { cursor: pointer; color: var(--quiet); } #sources { margin: 10px 0; } .source { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px solid var(--edge); }
+
+#panel { position: absolute; right: 0; top: 62px; width: min(390px, calc(100vw - 32px)); max-height: calc(100dvh - 100px); overflow: auto; background: var(--solid); border: 1px solid var(--edge-strong); border-radius: 18px; padding: 18px; box-shadow: 0 24px 70px rgb(0 0 0 / .75); } #panel p { margin: 4px 0 12px; }
+#allow { width: 100%; border: 0; font-weight: 700; color: #1a1204; background: linear-gradient(135deg, #ffd27a, var(--gold)); } #mail { display: grid; gap: 8px; margin: 12px 0; overflow-wrap: anywhere; } #mail:empty { display: none; } #mail a { color: var(--gold); font-weight: 700; } #mail label { display: flex; gap: 10px; align-items: center; } #mail input { min-height: 0; width: 18px; height: 18px; flex: none; accent-color: var(--gold); }
+.alert { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--edge); border-radius: 0; background: none; padding: 10px 0; } .alert b { display: block; overflow-wrap: anywhere; } .alert:hover b { color: var(--gold); }
+#toasts { position: fixed; right: 20px; bottom: 20px; z-index: 9; display: grid; gap: 10px; width: min(380px, calc(100vw - 40px)); } .toast { background: var(--solid); border: 1px solid rgb(245 181 68 / .5); border-radius: 16px; padding: 14px 16px; box-shadow: 0 0 40px -10px rgb(245 181 68 / .6), 0 20px 60px rgb(0 0 0 / .7); } .toast .alert { border: 0; padding: 0; } .toast .close { float: right; border: 0; min-height: 30px; padding: 0 9px; }
+@media (max-width: 980px) { body { display: block; height: auto; overflow: visible; padding: 14px 16px 24px; } header { flex-wrap: wrap; } #live { margin-left: 0; } #find { order: 3; width: 100%; grid-template-columns: 1fr 140px; } #views { grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; } main, .side { display: block; } .side > *, .list { margin-bottom: 14px; } .chart { height: 220px; } #scroll { overflow: visible; } #categories { display: flex; gap: 8px; overflow-x: auto; padding: 4px 8px 8px; } #categories button { flex: none; background: var(--raised); padding: 6px 12px; min-height: 40px; } #panel { top: 58px; } }
+@media (max-width: 560px) { #liveText, .brand small { display: none; } #views button { padding: 11px 12px; gap: 11px; font-size: 13.5px; line-height: 1.25; } #views b { font-size: 26px; } #views .chip { width: 38px; height: 38px; }  .item { grid-template-columns: 1fr auto; } .item > .chip { display: none; } .name.one { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .bar { flex-wrap: wrap; gap: 4px 14px; } .bar h2 { width: 100%; } .extra { grid-column: 1 / -1; } dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 6px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="logo.svg" alt=""><span class="brand"><b>Nivida</b><small>Government tender alerts</small></span></h1>
+  <div id="live"><i></i><span id="liveText">Connecting…</span></div>
+  <form id="find"><input id="q" type="search" placeholder="Search tenders" aria-label="Search tenders"><select id="state" aria-label="State"></select></form>
+  <button id="bell" aria-expanded="false" aria-controls="panel">Alerts<b id="unread" hidden></b></button>
+  <section id="panel" hidden><h2>Alerts</h2><p class="quiet" id="alertHelp"></p><button id="allow">Turn on desktop alerts</button><div id="mail"></div><div id="alertList"></div></section>
+</header>
+<div id="views" role="group" aria-label="Show"></div>
+<main>
+  <div class="side">
+    <section class="glass chart"><h2>Tenders closing each day <span class="quiet" id="span"></span></h2><div id="days"></div></section>
+    <section class="glass work"><h2>Type of work</h2><div id="categories"></div></section>
+  </div>
+  <section class="glass list">
+    <div class="bar"><h2 id="count"></h2><button id="reset" hidden>Clear filters</button><button id="closed"></button><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="closing">Closing soonest</option></select></div>
+    <div id="scroll"><div id="list"></div><button id="more" hidden>Show more</button>
+      <details><summary id="sourceSummary">Where the tenders come from</summary><p class="quiet" id="updated"></p><div id="sources"></div><button id="check">Check websites now</button></details></div>
+  </section>
+</main>
+<div id="toasts" role="status"></div>
+<script>
+const LIVE = false;
+const $ = id => document.getElementById(id), DAY = 864e5, UNKNOWN = "State not given";
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const STATUS = { ok: "Working", down: "Down", blocked: "Cannot be read (CAPTCHA)", error: "Error", waiting: "Not checked yet" };
+const STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu & Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"];
+const day = (s, time) => s ? new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", ...(time && { hour: "numeric", minute: "2-digit" }) }) : "Not given";
+const left = t => new Date(t.closing_at) - Date.now();
+const since = t => t.published_at || t.first_seen_at;
+const inState = (t, state) => state === UNKNOWN ? !t.state : (t.state || "").split(", ").includes(state);
+let saved = new Set();  // kept in this browser only
+try { saved = new Set(JSON.parse(localStorage.getItem("savedTenders") || "[]")); } catch {}
+const VIEWS = {
+  open: ["Open tenders", t => left(t) > 0],
+  soon: ["Closing in 7 days", t => left(t) > 0 && left(t) <= 7 * DAY],
+  new: ["New this week", t => left(t) > 0 && Date.now() - new Date(since(t)) < 7 * DAY],
+  saved: ["Saved", t => saved.has(t.fingerprint)],
+  closed: ["Closed", t => left(t) <= 0],
+};
+let all = [], view = "open", category = "", pickedDay = "", limit = 20, opened = null, wasChecking = false;
+
+function daysLeft(t) {
+  if (left(t) <= 0) return "Closed";
+  const days = Math.round((new Date(t.closing_at).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / DAY);
+  return days === 0 ? "Closes today" : days === 1 ? "Closes tomorrow" : `${days} days left`;
+}
+function button(key, kids, on, click) {
+  const b = el("button", { onclick: () => { click(); render(); } }, ...kids);
+  b.dataset.key = key;
+  b.setAttribute("aria-pressed", on);
+  return b;
+}
+function toggleSaved(id) {
+  if (!saved.delete(id)) saved.add(id);
+  try { localStorage.setItem("savedTenders", JSON.stringify([...saved])); } catch {}
+}
+// Many portals write names in capitals; show them in normal letters, keeping short forms such as NTPC
+const SHORT_FORMS = new Set("AC AMC BEL BEML BHEL BPCL CIL DC DRDO EOI EPC GAIL HAL HP HPCL IAF ICGS IIT IOC IOCL ISRO IT LED LPG MOU NH NHAI NIT NTPC OEM ONGC PP PVC RCC RO SAIL SCADA SU UPS USB".split(" "));
+const SMALL_WORDS = new Set("a an and as at by for from in of on or per the to with".split(" "));
+function readable(title) {
+  const text = title.replace(/\s*\.\s*$/, ""), letters = text.replace(/[^A-Za-z]/g, "");
+  if (letters.length < 5 || letters.replace(/[^A-Z]/g, "").length < letters.length * .8) return text;
+  return text.replace(/[A-Za-z0-9]+(?:['’][A-Za-z]+)?/g, (word, at) => {
+    if (/\d/.test(word) || /^-\d/.test(text.slice(at + word.length)) || SHORT_FORMS.has(word) || !/[AEIOUY]/i.test(word)) return word;
+    const lower = word.toLowerCase();
+    return at && SMALL_WORDS.has(lower) ? lower : lower[0].toUpperCase() + lower.slice(1);
+  });
+}
+// Each type of work: [colour, icon]
+const KINDS = { "Road & Construction": ["#ffb08a", "M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3"], "Railway": ["#ffd67f", "M6 3h12v13H6zM6 10h12M8 16l-2 5M16 16l2 5M7 19h10"], "Railway Supplies": ["#7cc8ff", "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"],
+  "Defence": ["#ff9cc4", "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"], "Power & Electrical": ["#bdf07f", "M13 2L5 14h6l-1 8 9-13h-6z"], "Oil & Gas": ["#7ff0c0", "M12 3c4 5 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 2.5-5 .5 2 1.5 2.5 2.5 2.5C11.5 9 11 6 12 3z"],
+  "IT & Software": ["#d3b5ff", "M3 4h18v12H3zM8 21h8M12 16v5"], "Medical": ["#ff9a9a", "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"], "Water": ["#8fe3f5", "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"], "Consultancy": ["#f1c5ff", "M4 4h16v12H10l-5 4v-4H4z"],
+  "Manpower & Security": ["#ffe3b0", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7"], "Other": ["#c9d0ee", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"] };
+const WORK = Object.keys(KINDS), CARDS = { open: ["#7cc8ff", "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"], soon: ["#ffb08a", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l4 2"], new: ["#7ff0c0", "M12 5v14M5 12h14"], saved: ["#d3b5ff", "M12 3l3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1z"] };
+function icon(path) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), line = document.createElementNS(svg.namespaceURI, "path");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); line.setAttribute("d", path); svg.append(line);
+  return svg;
+}
+const toned = (node, tone) => { node.style.setProperty("--tone", tone); return node; };
+const kind = name => KINDS[name] || KINDS.Other;
+
+const DAYS = 14;
+let slots = [];
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dayOf = t => t.closing_at.slice(0, 10);
+function buildWall() {
+  const today = dayKey(new Date());
+  if (slots[0]?.key === today) return;
+  slots = Array.from({ length: DAYS }, (_, i) => {
+    const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() + i);
+    const key = dayKey(date), number = el("em"), bar = el("i");
+    const node = el("button", { onclick: () => { pickedDay = pickedDay === key ? "" : key; view = "open"; limit = 20; $("scroll").scrollTop = 0; render(); } }, el("div", {}, number, bar), String(date.getDate()));
+    return { key, date, number, bar, node };
+  });
+  $("days").replaceChildren(...slots.map(s => s.node));
+  $("span").textContent = [slots[0], slots[DAYS - 1]].map(s => s.date.toLocaleDateString("en-IN", { day: "numeric", month: "short" })).join(" to ");
+}
+function item(t) {
+  const open = opened === t.fingerprint, isSaved = saved.has(t.fingerprint), urgent = left(t) > 0 && left(t) < 2 * DAY, title = readable(t.title), [tone, path] = kind(t.category);
+  const state = !t.state ? UNKNOWN : t.state_basis === "office" ? `${t.state} (office)` : t.state;
+  const name = button("name" + t.fingerprint, [(isSaved ? "★ " : "") + title], false, () => opened = open ? null : t.fingerprint);
+  name.className = open ? "name" : "name one";
+  name.title = title;
+  name.removeAttribute("aria-pressed");
+  name.setAttribute("aria-expanded", open);
+  const when = el("div", { className: "when" + (urgent ? " urgent" : ""), title: `Last date: ${day(t.closing_at, true)}` }, daysLeft(t));
+  if (/^https?:/.test(t.url)) when.append(el("a", { href: t.url, target: "_blank", rel: "noopener noreferrer", textContent: "Open tender" }));
+  const box = el("article", { className: open ? "item on" : "item" }, toned(el("div", { className: "chip", title: t.category }, icon(path)), tone), el("div", {}, name, el("div", { className: "meta", textContent: `${t.organisation}, ${state}` })), when);
+  if (!open) return box;
+  const message = `${t.title}\n${t.organisation}\nLast date: ${day(t.closing_at, true)}\nReference: ${t.ref_no}\n${t.url}`;
+  box.append(el("div", { className: "extra" }, el("dl", {}, ...[
+    ["Last date", day(t.closing_at, true)], ["Published", day(t.published_at)], ["Type of work", t.category], ["Tender ID", t.tender_id || "Not given"], ["Reference", t.ref_no], ["Found on", t.source],
+    ...(t.title.startsWith(title) ? [] : [["Official name", t.title]]),
+    ...(t.state_basis === "office" ? [["State", "This is the department's office. The work may be in another state."]] : []),
+    ...(!t.state ? [["State", "The tender list does not say. Check the official tender document."]] : []),
+  ].flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })])),
+  el("div", { className: "actions" }, button("save" + t.fingerprint, [isSaved ? "★ Saved" : "☆ Save"], isSaved, () => toggleSaved(t.fingerprint)),
+    el("a", { href: "https://wa.me/?text=" + encodeURIComponent(message), target: "_blank", rel: "noopener noreferrer", textContent: "Share on WhatsApp" }))));
+  return box;
+}
+function render() {
+  const focused = document.activeElement?.dataset.key, q = $("q").value.trim().toLowerCase(), state = $("state").value;
+  const matches = all.filter(t => (!q || [t.title, t.tender_id, t.ref_no, t.organisation].join(" ").toLowerCase().includes(q)) && (!state || inState(t, state)));
+  const chosen = matches.filter(t => !category || t.category === category), inView = matches.filter(VIEWS[view][1]);
+  const shown = chosen.filter(t => VIEWS[view][1](t) && (!pickedDay || dayOf(t) === pickedDay)).sort((a, b) => $("sort").value === "new" ? since(b).localeCompare(since(a)) : a.closing_at.localeCompare(b.closing_at));
+  const setView = key => () => { view = key; pickedDay = ""; limit = 20; $("scroll").scrollTop = 0; };
+  $("views").replaceChildren(...Object.entries(CARDS).map(([key, [tone, path]]) => toned(button("v" + key, [el("span", { className: "chip" }, icon(path)), el("span", {}, el("b", { textContent: chosen.filter(VIEWS[key][1]).length.toLocaleString("en-IN") }), VIEWS[key][0])], view === key, setView(key)), tone)));
+
+  const closing = slots.map(s => chosen.filter(t => left(t) > 0 && dayOf(t) === s.key).length), most = Math.max(1, ...closing);
+  slots.forEach((s, i) => {
+    s.number.textContent = closing[i] || "";
+    s.bar.style.height = closing[i] ? `calc((100% - 20px) * ${closing[i] / most})` : "3px";
+    s.node.disabled = !closing[i] && pickedDay !== s.key;
+    s.node.setAttribute("aria-pressed", pickedDay === s.key);
+    s.node.setAttribute("aria-label", `${s.date.toLocaleDateString("en-IN", { day: "numeric", month: "long" })}: ${closing[i]} tenders close`);
+  });
+  const pick = name => () => { category = category === name ? "" : name; limit = 20; $("scroll").scrollTop = 0; };
+  $("categories").replaceChildren(...WORK.map(name => [name, inView.filter(t => t.category === name).length]).filter(([name, n]) => n || name === category)
+    .map(([name, n]) => toned(button("c" + name, [icon(kind(name)[1]), el("span", { className: "one", textContent: name }), el("b", { textContent: n })], category === name, pick(name)), kind(name)[0])));
+  const closedCount = chosen.filter(VIEWS.closed[1]).length;
+  $("closed").textContent = view === "closed" ? "Back to open" : `Closed ${closedCount}`;
+  $("closed").onclick = () => { setView(view === "closed" ? "open" : "closed")(); render(); };
+  $("count").textContent = pickedDay ? `${shown.length} closing on ${new Date(pickedDay + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : `${category || (view === "open" ? "Latest tenders" : VIEWS[view][0])} (${shown.length.toLocaleString("en-IN")})`;
+  $("reset").hidden = !q && !state && !category && !pickedDay;
+  $("list").replaceChildren(...shown.slice(0, limit).map(item));
+  if (!shown.length) $("list").append(el("p", { textContent: view === "saved" && !saved.size ? "You have not saved any tenders yet. Click a tender’s name, then press “Save”." : all.length ? "No tender matches these filters." : "Loading tenders. The first check takes about 2 minutes." }));
+  $("more").hidden = shown.length <= limit;
+  if (focused) document.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+}
+$("find").onsubmit = event => event.preventDefault();
+async function loadSources() {
+  const data = await (await fetch("sources.json")).json(), order = ["ok", "waiting", "blocked", "error", "down"];
+  data.sources.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  $("sources").replaceChildren(...data.sources.map(s => el("div", { className: "source" }, el("span", { textContent: s.name }), el("span", { className: "quiet", textContent: STATUS[s.status] }))));
+  $("sourceSummary").textContent = `Where the tenders come from: ${data.sources.filter(s => s.status === "ok").length} of ${data.sources.length} websites working`;
+  const last = data.sources.map(s => s.checked_at).filter(Boolean).sort().pop();
+  $("updated").textContent = data.checking ? "Checking for new tenders…" : last ? `Demo with real tender data from ${day(last, true)}. It does not update automatically.` : "Not checked yet";
+  $("check").disabled = data.checking;
+  $("live").className = "";
+  $("liveText").textContent = !LIVE ? "Demo" : data.checking ? "Live: checking for new tenders now" : data.next_check ? `Live: next check at ${new Date(data.next_check).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : "Live";
+  if (wasChecking && !data.checking) loadTenders();
+  wasChecking = data.checking;
+}
+async function loadTenders() {
+  all = (await (await fetch("tenders.json")).json()).tenders;
+  const open = all.filter(VIEWS.open[1]), keep = $("state").value;
+  const names = [...STATES, UNKNOWN].filter(name => all.some(t => inState(t, name)));
+  $("state").replaceChildren(el("option", { value: "", textContent: "All states" }), ...names.map(name => el("option", { value: name, textContent: `${name} (${open.filter(t => inState(t, name)).length})` })));
+  $("state").value = names.includes(keep) ? keep : "";
+  buildWall(); render();
+}
+
+// Live alerts
+let newest = null, seen = 0, alerts = [];
+try { seen = Number(localStorage.getItem("seenAlert")) || 0; } catch {}
+const heading = a => a.event === "new" ? "New tender" : a.event.startsWith("test") ? "Test alert" : "Last date changed";
+function openPanel(show) { $("panel").hidden = !show; $("bell").setAttribute("aria-expanded", show); }
+function showTender(a) {
+  $("q").value = a.ref_no; $("state").value = category = pickedDay = ""; view = left(a) > 0 ? "open" : "closed"; opened = a.fingerprint; limit = 20;
+  openPanel(false); render(); $("scroll").scrollTop = 0;
+}
+const alertButton = a => el("button", { className: "alert", onclick: () => showTender(a) }, el("span", { className: "quiet", textContent: heading(a) }),
+  el("b", { textContent: a.title }), el("span", { className: "quiet", textContent: `${a.state || UNKNOWN}  ·  Last date ${day(a.closing_at)}` }));
+function drawAlerts() {
+  const unread = alerts.filter(a => a.id > seen).length;
+  $("unread").textContent = unread; $("unread").hidden = !unread;
+  document.title = (unread ? `(${unread}) ` : "") + "Nivida · Government tender alerts";
+  const permission = "Notification" in window ? Notification.permission : "unsupported";
+  $("allow").hidden = permission !== "default";
+  $("alertHelp").textContent = permission === "granted" ? "Desktop alerts are on. Keep this page open, even in the background." :
+    permission === "default" ? "Get a message on your screen as soon as a new tender is found." : "New tenders appear here. This browser is blocking desktop alerts for this page.";
+  $("alertList").replaceChildren(...(alerts.length ? alerts.map(alertButton) : [el("p", { className: "quiet", textContent: "No new tender yet. It will appear here by itself." })]));
+}
+function beep() {
+  try {
+    const audio = new AudioContext(), tone = audio.createOscillator(), volume = audio.createGain();
+    tone.connect(volume).connect(audio.destination); tone.frequency.value = 880;
+    volume.gain.setValueAtTime(.2, audio.currentTime); volume.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .6);
+    tone.start(); tone.stop(audio.currentTime + .6);
+  } catch {}
+}
+function announce(fresh, count) {
+  for (const a of fresh.slice(0, 3)) {
+    const toast = el("div", { className: "toast" }), close = el("button", { className: "close", textContent: "✕", onclick: () => toast.remove() });
+    close.setAttribute("aria-label", "Close alert");
+    toast.append(close, alertButton(a)); $("toasts").append(toast); setTimeout(() => toast.remove(), 30e3);
+  }
+  beep();
+  try {
+    if (Notification.permission === "granted") {
+      const note = new Notification(count === 1 ? `${heading(fresh[0])}: ${fresh[0].category}` : `${count} tender alerts`, { body: fresh[0].title });
+      note.onclick = () => { window.focus(); showTender(fresh[0]); };
+    }
+  } catch {}
+}
+async function loadAlerts() {
+  const data = await (await fetch(`/api/alerts?after=${newest ?? 0}`)).json(), first = newest === null;
+  newest = data.latest;
+  alerts = [...data.alerts, ...alerts].slice(0, 30);
+  if (!first && data.count) { announce(data.alerts, data.count); loadTenders(); }
+  if (first || data.count) drawAlerts();
+}
+async function loadAccount() {
+  const me = await (await fetch("/api/me")).json(), local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  if (!me.email) {
+    if (me.login_ready) $("mail").replaceChildren(el("a", { href: "/login", textContent: me.email_ready ? "Log in with Google or your email to get alerts" : "Log in with Google" }));
+    else if (local) $("mail").replaceChildren(el("a", { href: "/backend", textContent: "Set up login and alerts" }));
+    return;
+  }
+  const on = el("input", { type: "checkbox", checked: me.alerts_on }), note = el("span", { className: "quiet" });
+  const list = (label, names, value) => { const s = el("select", {}, el("option", { value: "", textContent: label }), ...names.map(n => el("option", { value: n, textContent: n }))); s.value = value; s.setAttribute("aria-label", label); return s; };
+  const stateList = list("All states", STATES, me.state), workList = list("All types of work", WORK, me.category);
+  const hint = () => stateList.value ? "Tenders that do not give a state are left out." : "";
+  const save = async () => {
+    const reply = await fetch("/api/me", { method: "POST", body: JSON.stringify({ state: stateList.value, category: workList.value, alerts_on: on.checked }) });
+    note.textContent = (reply.ok ? "Saved. " : "Not saved. ") + hint();
+  };
+  on.onchange = stateList.onchange = workList.onchange = () => safely(save);
+  note.textContent = hint();
+  $("mail").replaceChildren(el("label", {}, on, `Email alerts to ${me.email}`), stateList, workList, note,
+    el("button", { textContent: "Log out", onclick: async () => { await fetch("/api/logout", { method: "POST" }); location.reload(); } }));
+}
+
+const safely = task => task().catch(() => {
+  $("live").className = "off"; $("liveText").textContent = "Not connected";
+  $("updated").textContent = "The demo data could not be loaded. Please reload the page.";
+});
+for (const id of ["q", "state", "sort"]) $(id).oninput = () => { limit = 20; render(); };
+
+$("reset").onclick = () => { $("q").value = $("state").value = category = pickedDay = ""; view = "open"; limit = 20; render(); };
+$("more").onclick = () => { limit += 20; render(); };
+$("bell").onclick = () => {
+  openPanel($("panel").hidden);
+  seen = newest ?? 0;
+  try { localStorage.setItem("seenAlert", seen); } catch {}
+  drawAlerts();
+};
+$("allow").onclick = async () => { await Notification.requestPermission(); beep(); drawAlerts(); };
+$("check").onclick = () => safely(async () => {
+  const reply = await fetch("/api/refresh", { method: "POST" });
+  await loadSources();
+  if (!reply.ok) $("updated").textContent = (await reply.json()).error;
+});
+safely(loadTenders); safely(loadSources);
+$("bell").hidden = $("check").hidden = !LIVE;
+if (LIVE) {
+  safely(loadAlerts); safely(loadAccount);
+  setInterval(() => safely(loadTenders), 5 * 60e3);
+  setInterval(() => { safely(loadSources); safely(loadAlerts); }, 10e3);
+}
+</script>
+</body>
+</html>

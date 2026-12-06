@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend · Nivida</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root { color-scheme: dark; --page: #06070b; --ink: #eef0f6; --quiet: #969db1;
+  --line: rgb(255 255 255 / .08); --tint: #0c0f16; --strong: #f5b544; --coral: #f5b544; }
+* { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
+body { margin: 0; background: radial-gradient(900px 420px at -5% -15%, rgb(245 181 68 / .09), transparent 70%), var(--page); background-repeat: no-repeat; color: var(--ink); font: 16px/1.5 "Plus Jakarta Sans", "Segoe UI", sans-serif; }
+.in { max-width: 1080px; margin: 0 auto; padding-inline: 20px; } header { padding: 32px 0 0; }
+h1 { font-size: 40px; line-height: 1.1; margin: 0 0 6px; } h2 { font-size: 24px; margin: 40px 0 12px; } p { margin: 0; } a { color: var(--strong); } header a { color: #fff; } .brand { display: flex; align-items: center; gap: 14px; } .brand img { width: 46px; height: 46px; border-radius: 13px; box-shadow: 0 6px 24px -6px rgb(245 181 68 / .55); } .brand span { color: var(--quiet); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 20px; }
+button { font: inherit; font-weight: 600; min-height: 46px; padding: 8px 18px; border-radius: 10px; border: 0; background: linear-gradient(135deg, #ffd27a, var(--coral)); color: #1a1204; cursor: pointer; } button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 28px; } .numbers div { background: var(--tint); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; } .numbers b { display: block; font-size: 34px; line-height: 1.1; color: var(--strong); }
+form { background: var(--tint); border: 1px solid var(--line); border-radius: 14px; padding: 8px 20px 20px; margin-top: 12px; max-width: 620px; } label { display: grid; gap: 4px; margin-bottom: 12px; font-weight: 600; } input { font: inherit; width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #131722; color: inherit; }
+.scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-size: 16px; } th { text-align: left; color: var(--quiet); } th, td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; } td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header><div class="in"><h1 class="brand"><img src="/logo.svg" alt="">Nivida <span>Backend</span></h1><p id="state">Loading…</p>
+  <div class="actions"><button id="check">Check websites now</button><button id="test">Send a test alert</button><a href="/">Open the dashboard</a></div><p id="message" role="status"></p></div></header>
+<main class="in">
+  <div class="numbers" id="numbers"></div>
+  <h2>Email login and alerts</h2><p id="email"></p>
+  <form id="setup" hidden><ol><li>Turn on 2-Step Verification in your Google account.</li><li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google App Passwords</a> and create one called “Tender”.</li><li>Enter your Gmail address and the 16-letter password here.</li></ol>
+    <label>Gmail address <input id="sender" type="email" required autocomplete="off"></label><label>App Password <input id="password" type="password" required autocomplete="new-password"></label><button>Turn on email</button><p id="setupMessage" role="status"></p></form>
+  <h2>Google login</h2><p id="googleState"></p>
+  <form id="googleSetup"><ol><li>Open <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Google Cloud: Clients</a> and make a project if asked. If Google asks you to set up the consent screen (Branding), fill in the app name and your email, and choose “External”.</li>
+    <li>Click “Create client”. Application type: <b>Web application</b>.</li>
+    <li>Under “Authorized JavaScript origins” add <b>http://localhost</b>, <b>http://localhost:8766</b> and your live link, for example <b id="liveOrigin">https://….trycloudflare.com</b>. Leave redirect URIs empty.</li>
+    <li>Copy the Client ID and paste it here.</li></ol>
+    <label>Client ID <input id="clientId" autocomplete="off" placeholder="1234567890-abc….apps.googleusercontent.com"></label><button>Save</button><p id="googleMessage" role="status"></p></form>
+  <h2>People who have logged in</h2><div class="scroll"><table><thead><tr><th>Email</th><th>State</th><th>Type of work</th><th>Alerts</th></tr></thead><tbody id="users"></tbody></table></div>
+  <h2>Latest website checks</h2>
+  <div class="scroll"><table><thead><tr><th>Time</th><th>Website</th><th>Result</th><th>New tenders</th></tr></thead><tbody id="runs"></tbody></table></div>
+  <h2>API</h2><p>Open these to see the raw data: <a href="/api">all requests</a>, <a href="/api/tenders">tenders</a>, <a href="/api/stats">statistics</a>, <a href="/api/sources">websites</a>, <a href="/api/alerts">alerts</a>.</p>
+  <p style="height:48px"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id), time = s => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const el = (tag, text, ...kids) => { const n = document.createElement(tag); n.append(text, ...kids); return n; };
+async function load() {
+  try {
+    const [data, web] = await Promise.all(["/api/backend", "/api/sources"].map(async url => (await fetch(url)).json()));
+    $("state").textContent = web.checking ? "Running. Checking websites now…" : `Running. Websites are checked every ${data.interval} minutes.` + (web.next_check ? ` Next check: ${time(web.next_check)}.` : "");
+    $("check").disabled = web.checking;
+    $("numbers").replaceChildren(...[[data.saved, "Tenders saved"], [data.open, "Open now"], [data.alerts, "Live alerts"], [data.users.length, "People logged in"], [web.sources.filter(s => s.status === "ok").length, `of ${web.sources.length} websites working`]].map(([n, label]) => el("div", el("b", n.toLocaleString("en-IN")), label)));
+    $("email").textContent = data.sender ? `On. Login codes and alerts are sent from ${data.sender}.` : "Off. Follow these 3 steps once. Then people can log in by email and get alerts.";
+    $("setup").hidden = Boolean(data.sender);
+    $("googleState").textContent = data.google_client_id ? "On. People can log in with their Google account. To turn it off, empty the box and save." : "Off. Follow these steps once. Then people can log in with their Google account.";
+    if (document.activeElement !== $("clientId")) $("clientId").value = data.google_client_id;
+    $("users").replaceChildren(...data.users.map(u => el("tr", el("td", u.email), el("td", u.state || "All"), el("td", u.category || "All"), el("td", u.alerts_on ? "On" : "Off"))));
+    if (!data.users.length) $("users").append(el("tr", el("td", "Nobody yet")));
+    $("runs").replaceChildren(...data.runs.map(r => el("tr", el("td", time(r.started_at)), el("td", r.source), el("td", r.status === "ok" ? "Working" : r.error || r.status), el("td", r.status === "ok" ? String(r.new_count) : "–"))));
+  } catch { $("state").textContent = "Not running. Open start.bat to start it."; }
+}
+const send = path => async () => {
+  try { const data = await (await fetch(path, { method: "POST" })).json(); $("message").textContent = data.message || data.error; } catch { $("message").textContent = "Not running."; }
+  load();
+};
+$("check").onclick = send("/api/refresh"); $("test").onclick = send("/api/test-alert");
+$("setup").onsubmit = async event => {
+  event.preventDefault(); $("setupMessage").textContent = "Sending a test email…";
+  try {
+    const reply = await fetch("/api/email-setup", { method: "POST", body: JSON.stringify({ email: $("sender").value, app_password: $("password").value }) }), data = await reply.json();
+    $("setupMessage").textContent = data.error || "";
+    if (reply.ok) { $("password").value = ""; $("message").textContent = data.message; scrollTo(0, 0); load(); }
+  } catch { $("setupMessage").textContent = "Not running. Open start.bat to start it."; }
+};
+$("googleSetup").onsubmit = async event => {
+  event.preventDefault(); $("googleMessage").textContent = "Saving…";
+  try {
+    const data = await (await fetch("/api/google-setup", { method: "POST", body: JSON.stringify({ client_id: $("clientId").value }) })).json();
+    $("googleMessage").textContent = data.message || data.error; load();
+  } catch { $("googleMessage").textContent = "Not running. Open start.bat to start it."; }
+};
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

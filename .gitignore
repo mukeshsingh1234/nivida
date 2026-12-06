@@ -1,0 +1,10 @@
+# Secrets and private data: never upload these
+settings.json
+tenders.db
+tenders.db-*
+live_link.txt
+
+# Large or machine-specific files
+tools/cloudflared.exe
+__pycache__/
+*.pyc
